@@ -1,107 +1,185 @@
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 import pandas as pd
 import numpy as np
 import os
+import io
 
 app = Flask(__name__)
-CORS(app)  # Enable CORS for frontend communication
+app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024 
+CORS(app)
 
-# CONSTANTS - File Paths (Hardcoded based on user's environment)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENROLMENT_PATH = os.path.join(BASE_DIR, '..', 'api_data_aadhar_enrolment', 'api_data_aadhar_enrolment', 'api_data_aadhar_enrolment_0_500000.csv')
-DEMO_PATH = os.path.join(BASE_DIR, '..', 'api_data_aadhar_demographic', 'api_data_aadhar_demographic', 'api_data_aadhar_demographic_0_500000.csv')
-
-# Global Dataframes (loaded once on startup for speed)
 df_enrol = None
 df_demo = None
 
-def load_data():
-    global df_enrol, df_demo
-    try:
-        print(f"Loading Enrolment Data from: {ENROLMENT_PATH}")
-        df_enrol = pd.read_csv(ENROLMENT_PATH)
-        df_enrol['date'] = pd.to_datetime(df_enrol['date'], format='%d-%m-%Y', errors='coerce')
-        
-        print(f"Loading Demographic Data from: {DEMO_PATH}")
-        df_demo = pd.read_csv(DEMO_PATH)
-        df_demo['date'] = pd.to_datetime(df_demo['date'], format='%d-%m-%Y', errors='coerce')
-        print("Data Loaded Successfully!")
-    except Exception as e:
-        print(f"Error loading data: {e}")
+def process_date(df):
+    for fmt in ['%d-%m-%Y', '%Y-%m-%d', '%d/%m/%Y']:
+        try:
+            df['date'] = pd.to_datetime(df['date'], format=fmt, errors='coerce')
+            if not df['date'].isna().all():
+                break
+        except:
+            continue
+    return df
 
-load_data()
+def read_and_merge_files(file_list, required_cols=None):
+    dfs = []
+    for file in file_list:
+        if not file or file.filename == '': continue
+        try:
+            df = pd.read_csv(file)
+            if required_cols:
+                if not all(col in df.columns for col in required_cols): continue
+            dfs.append(df)
+        except Exception: continue
+            
+    if not dfs: return None
+    master_df = pd.concat(dfs, ignore_index=True)
+    return process_date(master_df)
 
+@app.route('/api/status', methods=['GET'])
+def check_status():
+    return jsonify({
+        "enrolment_loaded": df_enrol is not None,
+        "demographic_loaded": df_demo is not None,
+        "enrolment_rows": len(df_enrol) if df_enrol is not None else 0
+    })
+
+@app.route('/api/upload/enrolment', methods=['POST'])
+def upload_enrolment():
+    global df_enrol
+    files = request.files.getlist('files')
+    merged_df = read_and_merge_files(files, ['age_0_5', 'age_18_greater'])
+    if merged_df is None: return jsonify({"error": "Invalid CSVs"}), 400
+    df_enrol = merged_df
+    return jsonify({"message": "Processed", "rows": len(df_enrol)})
+
+@app.route('/api/upload/demographic', methods=['POST'])
+def upload_demographic():
+    global df_demo
+    files = request.files.getlist('files')
+    merged_df = read_and_merge_files(files)
+    if merged_df is None: return jsonify({"error": "Invalid CSVs"}), 400
+    df_demo = merged_df
+    return jsonify({"message": "Processed", "rows": len(df_demo)})
+
+# --- EXISTING ENDPOINTS ---
 @app.route('/api/stats', methods=['GET'])
 def get_stats():
-    if df_enrol is None:
-        return jsonify({"error": "Data not loaded"}), 500
-        
+    if df_enrol is None: return jsonify({"error": "Data not loaded"}), 404
     total_enrolments = int(df_enrol['age_0_5'].sum() + df_enrol['age_5_17'].sum() + df_enrol['age_18_greater'].sum())
-    total_updates = int(df_demo['demo_age_5_17'].sum() + df_demo['demo_age_17_'].sum())
     
-    # Calculate Anomaly Metric (High Adult Enrolment)
-    # Define "Anomaly" as districts where adult enrolment is > 2000 (arbitrary threshold based on analysis)
+    total_updates = 0
+    if df_demo is not None:
+        cols = [c for c in df_demo.columns if 'age' in c]
+        for c in cols: total_updates += df_demo[c].sum()
+    
     anomalous_districts = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum()
     anomaly_count = len(anomalous_districts[anomalous_districts > 2000])
 
     return jsonify({
         "total_enrolments": total_enrolments,
-        "total_updates": total_updates,
+        "total_updates": int(total_updates),
         "total_districts_monitored": len(anomalous_districts),
         "potential_anomalies_detected": anomaly_count
     })
 
 @app.route('/api/anomalies/adult-enrolment', methods=['GET'])
 def get_adult_anomalies():
-    # Top 10 Districts with highest NEW ADULT enrolments
+    if df_enrol is None: return jsonify([])
+    # Sort descending to show biggest problems first
     data = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().sort_values(ascending=False).head(10).reset_index()
-    # Convert suitable for frontend
     result = []
     for _, row in data.iterrows():
         result.append({
-            "state": row['state'],
-            "district": row['district'],
+            "state": str(row['state']), # Force string to avoid component error
+            "district": str(row['district']),
             "value": int(row['age_18_greater']),
             "risk_level": "High" if row['age_18_greater'] > 5000 else "Medium"
         })
     return jsonify(result)
 
-@app.route('/api/trends/monthly', methods=['GET'])
-def get_monthly_trends():
-    # Aggregate enrolments by month
-    temp = df_enrol.copy()
-    temp['month_year'] = temp['date'].dt.to_period('M').astype(str)
-    
-    monthly = temp.groupby('month_year').agg({
-        'age_0_5': 'sum',
-        'age_5_17': 'sum',
-        'age_18_greater': 'sum'
-    }).reset_index()
-    
-    result = monthly.to_dict(orient='records')
-    return jsonify(result)
-
 @app.route('/api/saturation', methods=['GET'])
 def get_saturation():
-    # Maintenance (Updates) vs Expansion (New Enrolments)
+    if df_enrol is None or df_demo is None: return jsonify([])
     grp_enrol = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().reset_index()
-    grp_demo = df_demo.groupby(['state', 'district'])['demo_age_17_'].sum().reset_index()
+    demo_cols = [c for c in df_demo.columns if 'age' in c]
+    grp_demo = df_demo.groupby(['state', 'district'])[demo_cols].sum().sum(axis=1).reset_index(name='updates')
     
     merged = pd.merge(grp_enrol, grp_demo, on=['state', 'district'])
+    # Drop rows with NaN if any
+    merged = merged.fillna(0)
+    merged = merged.sort_values(by='age_18_greater', ascending=False).head(50)
     
-    # Filter for top 20 interesting ones (Higher activity) to keep map/chart clean
-    merged['total_activity'] = merged['age_18_greater'] + merged['demo_age_17_']
-    merged = merged.sort_values(by='total_activity', ascending=False).head(50)
-    
+    # Ensure types are native python int (not numpy int64) for JSON serialization
     result = []
     for _, row in merged.iterrows():
         result.append({
-            "state": row['state'],
-            "district": row['district'],
+            "state": str(row['state']),
+            "district": str(row['district']),
             "new_enrolments": int(row['age_18_greater']),
-            "updates": int(row['demo_age_17_'])
+            "updates": int(row['updates'])
+        })
+    return jsonify(result)
+
+# --- NEW FEATURES (TRENDS & PREDICTIONS) ---
+
+@app.route('/api/trends/seasonality', methods=['GET'])
+def get_seasonality():
+    """Analyzes Month-wise trends to detect School Season spikes"""
+    if df_enrol is None: return jsonify([])
+    
+    # Copy to avoid mutating global
+    temp = df_enrol.copy()
+    
+    # Extract month correctly
+    temp['month_num'] = temp['date'].dt.month
+    
+    # Map for readable names but keeping numerical order
+    month_map = {1:'Jan', 2:'Feb', 3:'Mar', 4:'Apr', 5:'May', 6:'Jun',
+                 7:'Jul', 8:'Aug', 9:'Sep', 10:'Oct', 11:'Nov', 12:'Dec'}
+
+    monthly = temp.groupby('month_num')[['age_5_17']].sum().reset_index()
+    monthly = monthly.sort_values('month_num') # CRITICAL: Ensure Jan comes before Feb
+    
+    result = []
+    for _, row in monthly.iterrows():
+        m_num = int(row['month_num'])
+        if m_num in month_map:
+            result.append({
+                "month": month_map[m_num],
+                "student_enrolment": int(row['age_5_17'])
+            })
+    return jsonify(result)
+
+@app.route('/api/predictions/migration', methods=['GET'])
+def get_migration_prediction():
+    """Predicts migration hotspots based on Adult Enrolment in Urban areas"""
+    if df_enrol is None: return jsonify([])
+    
+    district_adults = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().reset_index()
+    
+    if len(district_adults) < 2: return jsonify([]) # Not enough data for stats
+
+    mean = district_adults['age_18_greater'].mean()
+    std = district_adults['age_18_greater'].std()
+    
+    if std == 0: return jsonify([])
+
+    # Z-Score Calculation
+    district_adults['z_score'] = (district_adults['age_18_greater'] - mean) / std
+    
+    # Only pick Statistically Significant High Enrolment (> 2 Sigma)
+    migration_hubs = district_adults[district_adults['z_score'] > 2].sort_values(by='age_18_greater', ascending=False).head(5)
+    
+    result = []
+    for _, row in migration_hubs.iterrows():
+        result.append({
+            "district": str(row['district']),
+            "state": str(row['state']),
+            "indicator_score": int(row['age_18_greater']),
+            "prediction": "High Inward Migration"
         })
     return jsonify(result)
 
