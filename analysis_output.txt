@@ -1,0 +1,49 @@
+﻿--- STARTING AADHAAR DATA PATTERN ANALYSIS ---
+
+Loading datasets...
+Enrolment Records: 500000
+Demographic Update Records: 500000
+
+==================================================
+
+### 1. ENROLMENT PATTERNS (New Aadhaar Generation)
+
+Total New Enrolments in dataset: 3,301,026
+ - Children (0-5): 2,020,406 (61.2%) -> Expected (Births)
+ - School Age (5-17): 1,157,841 (35.1%)
+ - Adults (18+): 122,779 (3.7%) -> INTERESTING CATEGORY
+
+[INSIGHT] Top 5 Districts with Highest Adult (18+) New Enrolments:
+   - East Khasi Hills, Meghalaya: 8,317
+   - West Khasi Hills, Meghalaya: 4,964
+   - West Garo Hills, Meghalaya: 4,220
+   - Bengaluru Urban, Karnataka: 3,796
+   - West Jaintia Hills, Meghalaya: 3,507
+
+[ANOMALY] Found 4 days with unusually high Adult Enrolments (Potential enrollment camps or data dump):
+   - 2025-04-01: 24,913 (Normal avg: 2192)
+   - 2025-05-01: 16,584 (Normal avg: 2192)
+   - 2025-06-01: 16,880 (Normal avg: 2192)
+   - 2025-07-01: 35,183 (Normal avg: 2192)
+
+==================================================
+
+### 2. DEMOGRAPHIC UPDATE PATTERNS
+
+Total Demographic Updates: 14,295,026
+ - Children/Students (5-17): 1,437,933 (10.1%)
+ - Adults (17+): 12,857,093 (89.9%)
+
+[INSIGHT] Top 5 Districts where People are Updating Aadhaar (High Activity):
+   - North West Delhi, Delhi: 137,575
+   - Surat, Gujarat: 135,755
+   - South 24 Parganas, West Bengal: 132,429
+   - Thane, Maharashtra: 129,758
+   - Pune, Maharashtra: 125,331
+
+[PATTERN] Established Areas (High Updates vs Low New Enrolments):
+   - North West Delhi, Delhi: 119948 updates for every 267 new adults (Ratio: 447.6x)
+   - Solapur, Maharashtra: 65326 updates for every 162 new adults (Ratio: 400.8x)
+   - Nalanda, Bihar: 40906 updates for every 114 new adults (Ratio: 355.7x)
+   - Bulandshahr, Uttar Pradesh: 48559 updates for every 137 new adults (Ratio: 351.9x)
+   - Moradabad, Uttar Pradesh: 57205 updates for every 179 new adults (Ratio: 317.8x)

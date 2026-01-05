@@ -1,0 +1,316 @@
+jQuery(document).ready(function($){
+    jQuery('.post-type-project #acf-field-challenge_id').attr("disabled", true);
+    jQuery('.post-type-project #acf-field-event_id').attr("disabled", true);
+    jQuery('#major-publishing-actions').remove();
+    jQuery('.misc-pub-section.misc-pub-post-status').remove();
+
+    /** TABS **/
+
+    // $("#tabs-events").tabs();
+    var hash = window.location.hash;
+
+    if (hash) {
+        var tabId = hash.replace('#', '');
+        var tabIndex = $(".menu_item a[href='" + hash + "']").parent().index();
+        if (tabIndex !== -1) {
+            $("#tabs-events").tabs({ active: tabIndex });
+        }
+    }
+    else{
+       jQuery( "#tabs-events" ).tabs({ active: 0 }); 
+    }
+    // jQuery( "#tabs-events" ).tabs({ active: 0 });
+    jQuery( "#tabs-challenges" ).tabs();
+    jQuery( "#tabs-workshops" ).tabs();
+    jQuery( "#tabs-conferences" ).tabs();
+
+    /** Jquery Countdown */
+    //event,challenge,workshop date
+    if(jQuery('.countdown').length > 0){
+        var countToDate = new Date();
+        var dateArr = jQuery('.countdown').attr('data-countdown-to').split(" ");
+        var date = dateArr[0].split("-");
+        var time = dateArr[1].split(":");
+
+        countToDate.setFullYear(date[0], date[1]-1, date[2]);
+        countToDate.setHours(time[0]);
+        countToDate.setMinutes(time[1]);
+        countToDate.setSeconds(time[2]);
+        jQuery('.countdown').countdown({
+                                    until: countToDate,
+                                    padZeroes: true,
+                                    onExpiry: function(){
+                                        console.log('expireed');
+                                        jQuery('.regbtnvalid').html('<b>Its Too Late</b><p>No Seats Left</p>');
+                                    }
+                                });
+    }
+    //event,challenge,workshop registration date
+    if(jQuery('.countdown_registration').length > 0){
+        var countToDate = new Date();
+        var dateArr = jQuery('.countdown_registration').attr('data-countdown-to').split(" ");
+        var date = dateArr[0].split("-");
+        var time = dateArr[1].split(":");
+
+        countToDate.setFullYear(date[0], date[1]-1, date[2]);
+        countToDate.setHours(time[0]);
+        countToDate.setMinutes(time[1]);
+        countToDate.setSeconds(time[2]);
+        jQuery('.countdown_registration').countdown({
+                                    until: countToDate,
+                                    padZeroes: true,
+                                    onExpiry: function(){
+                                        console.log('expireed');
+                                        jQuery('.regbtnvalid').html('<b>Its Too Late</b><p>No Seats Left</p>');
+                                    }
+                                });
+    }
+
+    /** TimeAgo  */
+    jQuery('.timeago').timeago();
+
+    /** FANCY BOX */
+    jQuery( '[data-fancybox]' ).fancybox({});
+
+    /** HOME PAGE ANCHORS MENU CLICK */
+    jQuery('a[href^="#hevents"]').click(function() {
+        jQuery('html,body').animate({ scrollTop: jQuery(this.hash).offset().top-120}, 500);
+        return false;
+        e.preventDefault();
+    });
+    jQuery('a[href^="#hchallenges"]').click(function() {
+        jQuery('html,body').animate({ scrollTop: jQuery(this.hash).offset().top-120}, 500);
+        return false;
+        e.preventDefault();
+    });
+    jQuery('a[href^="#hworkshops"]').click(function() {
+        jQuery('html,body').animate({ scrollTop: jQuery(this.hash).offset().top-120}, 500);
+        return false;
+        e.preventDefault();
+    });
+    jQuery('a[href^="#top-categories"]').click(function() {
+        jQuery('html,body').animate({ scrollTop: jQuery(this.hash).offset().top-120}, 500);
+        return false;
+        e.preventDefault();
+    });
+
+    /**  HEADER MENU TOGGLE*/
+    jQuery("#headermenu_toggle").click(function(event){
+        jQuery(".show_headermenu_toggle").slideToggle("slow");
+        event.preventDefault();
+    });
+    /*header main menu toggel*/
+    
+     jQuery(".hide-second-menu").click(function(event){
+        jQuery(".main-menu").slideToggle("slow");
+        event.preventDefault();
+    });
+
+
+    /** Toggle Search **/
+    jQuery("#toggleSearch").click(function(e) {
+        jQuery(".search-drop").toggle();
+        e.stopPropagation();
+    });
+    jQuery(document).click(function(e) {
+        if (!jQuery(e.target).is('.search-drop, .search-drop *')) {
+            jQuery(".search-drop").hide();
+        }
+    });
+
+    /**  WINDOW SCROLL */
+    jQuery(window).scroll(function () {
+        if (jQuery(this).scrollTop() > 150) {
+            jQuery('#back-top').fadeIn();
+        } else {
+            jQuery('#back-top').fadeOut();
+        }
+    }); 
+    jQuery('#back-top').click(function () {
+        jQuery('body,html').animate({
+            scrollTop: 0
+        }, 800);
+    }); 
+    jQuery('.tabsmenu').on('click',function(event) {
+        
+        //event.preventDefault();
+        /* Act on the event */
+        jQuery('.menu_item').toggleClass('tabtogglemenu');
+        if(jQuery('.menu_item').hasClass("tabtogglemenu")){
+             this.innerHTML=`<p>X</p>`;
+        }
+        else{
+            this.innerHTML=`<span></span><span></span><span></span>`;
+        }
+        
+       
+    });
+   
+    
+
+    jQuery('#display_type_changer a.grid-g').addClass('active');
+    jQuery('#challenge-sidebar').addClass('sidbarnon');
+    jQuery('#display_type_changer a.grid-g').click(function(){
+        jQuery('#challenge-post').addClass('grid-g');
+        jQuery('#challenge-sidebar').addClass('sidbarnon');
+        jQuery('#challenge-post').removeClass('list');
+        jQuery('#display_type_changer a.grid-g').addClass('active');
+        jQuery('#display_type_changer a.list').removeClass('active');
+        jQuery('ul.box-list').removeClass('display-list-view');
+        return false;
+    });
+    jQuery('#display_type_changer a.list').click(function(){
+        jQuery('#challenge-post').addClass('list');
+        jQuery('#challenge-sidebar').removeClass('sidbarnon');
+        jQuery('#challenge-post').removeClass('grid-g');
+        jQuery('#display_type_changer a.grid-g').removeClass('active');
+        jQuery('#display_type_changer a.list').addClass('active');
+        jQuery('ul.box-list').addClass('display-list-view');
+        return false;
+    });
+
+
+});
+
+    //const IDLE_THRESHOLD = 20 * 60 * 1000;
+
+// const IDLE_THRESHOLD = 10 * 60 * 1000;
+const IDLE_THRESHOLD = 60 * 60 * 1000;// for Suggested by Mohit for 1 hour
+let idleTimer;
+let countdownInterval;
+let countdownValue = 120; // Start countdown from 120 seconds
+let sessionActive = true;
+
+    function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        if (sessionActive) {
+        idleTimer = setTimeout(showPopup, IDLE_THRESHOLD);
+        }
+    }
+
+    function showPopup() {
+        const modal = document.getElementById('myModal');
+        modal.style.display = 'block';
+        startCountdown();
+
+        document.getElementById('yesButton').addEventListener('click', function() {closePopup();regenerateSession(); });
+        document.getElementById('noButton').addEventListener('click',function() {closePopup();sessionDestroy(); });
+
+    }
+
+    function startCountdown() {
+        const countdownElement = document.getElementById('countdownz');
+        countdownInterval = setInterval(() => {
+            countdownValue -= 1;
+            countdownElement.textContent = countdownValue;
+            if (countdownValue <= 0) {
+              clearInterval(countdownInterval);
+              closePopup();
+              sessionDestroy();
+          }
+      }, 1000);
+    }
+
+    function closePopup() {
+        const modal = document.getElementById('myModal');
+        modal.style.display = 'none';
+        clearTimeout(idleTimer);
+        clearInterval(countdownInterval);
+    }
+
+    function api_fetch(url, method) {
+        return fetch(url, {
+            method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .catch(error => {
+            console.log('Error:', error);
+        throw error; // Re-throw the error to propagate it to the next `.catch`
+    });
+    }
+
+   
+
+
+function regenerateSession() {
+    api_fetch(`${location.origin}/wp-admin/admin-ajax.php?action=regenerate_session&session=1`, 'GET').then(data => {
+        // if (data.success == true) {
+        //     window.location.href = `${location.origin}/?actionz=wordpress_social&redirect_to=${location.pathname}${location.search}`
+        // }
+        console.log("Session Regenerated");
+    });
+}
+
+
+function sessionDestroy() {
+     sessionActive = false;
+    api_fetch(`${location.origin}/wp-admin/admin-ajax.php?action=degenerate_session`,'GET').then(data => {
+     if(data.success==true){ window.location.href='/'}
+});
+}
+
+document.addEventListener('mousemove',function (){
+    if(user_id!=0 && sessionActive){
+        resetIdleTimer();
+    }
+});
+document.addEventListener('keypress', function (){
+    if(user_id!=0 && sessionActive){
+        resetIdleTimer();
+    }
+
+});
+
+api_fetch(`${location.origin}/wp-admin/admin-ajax.php?action=check_user_login`, 'GET')
+.then(data => {
+    if(data.success==true){
+        resetIdleTimer();
+    }
+})
+.catch(error => console.log('Error occurred:', error));
+
+
+let acceptable=document.querySelector(".login_acceptable")
+
+if(acceptable!=null){
+
+document.querySelector(".login_acceptable").addEventListener("click",function(e){
+    e.preventDefault();
+    document.querySelector(".loginmodal").style.display="block";
+
+})
+
+}
+
+let login_participate=document.querySelector(".login_participate")
+
+if(login_participate!=null){
+
+document.querySelector(".login_participate").addEventListener("click",function(e){
+    e.preventDefault();
+    document.querySelector(".loginmodal").style.display="block";
+
+})
+
+}
+
+document.querySelector("#acceptButton").addEventListener("click",function(e){
+    document.querySelector(".loginmodal").style.display="none";
+    window.location.href=`${location.origin}?actionz=wordpress_social&redirect_to=${location.pathname
+}${location.search}`;
+
+})
+
+
+jQuery(".registration_strip_toggle").click(function(event){
+        jQuery(".show_registration_toggle").slideToggle("slow");
+        // event.preventDefault();
+});
