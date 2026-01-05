@@ -1,7 +1,7 @@
 
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
+const nextConfig = {
   output: "export",  // Forces static HTML export (Perfect for Netlify)
   images: {
     unoptimized: true, // Required for static export
