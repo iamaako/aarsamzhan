@@ -183,5 +183,12 @@ def get_migration_prediction():
         })
     return jsonify(result)
 
+@app.route('/api/reset', methods=['POST'])
+def reset_data():
+    global df_enrol, df_demo
+    df_enrol = None
+    df_demo = None
+    return jsonify({"message": "Data cleared successfully"})
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

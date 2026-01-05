@@ -92,16 +92,24 @@ export default function Dashboard() {
           <div className="flex items-center space-x-3 mb-2">
             <div className="h-8 w-1 bg-gradient-to-b from-blue-400 to-purple-600 rounded-full"></div>
             <h1 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
-              DATA REPORT
+              DATA REPORT <span className="text-xs bg-blue-600 text-white px-2 py-1 rounded ml-2 align-middle">v2.0 LIVE</span>
             </h1>
           </div>
           <p className="text-gray-400">Analysis generated from uploaded datasets.</p>
         </div>
         <button
-          onClick={() => window.location.reload()}
+          onClick={async () => {
+            try {
+              await axios.post(`${API_URL}/reset`);
+              window.location.reload();
+            } catch (e) {
+              console.error("Reset failed", e);
+              window.location.reload();
+            }
+          }}
           className="flex items-center space-x-2 bg-white/5 hover:bg-white/10 px-4 py-2 rounded-lg text-sm transition-colors"
         >
-          <Database size={16} /><span>Upload New Data</span>
+          <Database size={16} /><span>Reset & Upload New</span>
         </button>
       </div>
 
