@@ -10,8 +10,16 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024 
 CORS(app)
 
-df_enrol = None
-df_demo = None
+# Session Store { 'session_id': { 'enrol': df, 'demo': df } }
+user_sessions = {}
+
+def get_user_store():
+    # Only creating session if header is present
+    sid = request.headers.get('X-Session-ID')
+    if not sid: return None
+    if sid not in user_sessions:
+        user_sessions[sid] = {'enrol': None, 'demo': None}
+    return user_sessions[sid]
 
 def process_date(df):
     for fmt in ['%d-%m-%Y', '%Y-%m-%d', '%d/%m/%Y']:
@@ -40,34 +48,54 @@ def read_and_merge_files(file_list, required_cols=None):
 
 @app.route('/api/status', methods=['GET'])
 def check_status():
+    store = get_user_store()
+    # If no session, they are just landing, allow them to see "not loaded"
+    if not store: 
+        return jsonify({
+            "enrolment_loaded": False,
+            "demographic_loaded": False,
+            "enrolment_rows": 0
+        })
+    
     return jsonify({
-        "enrolment_loaded": df_enrol is not None,
-        "demographic_loaded": df_demo is not None,
-        "enrolment_rows": len(df_enrol) if df_enrol is not None else 0
+        "enrolment_loaded": store['enrol'] is not None,
+        "demographic_loaded": store['demo'] is not None,
+        "enrolment_rows": len(store['enrol']) if store['enrol'] is not None else 0
     })
 
 @app.route('/api/upload/enrolment', methods=['POST'])
 def upload_enrolment():
-    global df_enrol
+    store = get_user_store()
+    if not store: return jsonify({"error": "No Session ID provided"}), 400
+    
     files = request.files.getlist('files')
     merged_df = read_and_merge_files(files, ['age_0_5', 'age_18_greater'])
     if merged_df is None: return jsonify({"error": "Invalid CSVs"}), 400
-    df_enrol = merged_df
-    return jsonify({"message": "Processed", "rows": len(df_enrol)})
+    
+    store['enrol'] = merged_df
+    return jsonify({"message": "Processed", "rows": len(store['enrol'])})
 
 @app.route('/api/upload/demographic', methods=['POST'])
 def upload_demographic():
-    global df_demo
+    store = get_user_store()
+    if not store: return jsonify({"error": "No Session ID provided"}), 400
+    
     files = request.files.getlist('files')
     merged_df = read_and_merge_files(files)
     if merged_df is None: return jsonify({"error": "Invalid CSVs"}), 400
-    df_demo = merged_df
-    return jsonify({"message": "Processed", "rows": len(df_demo)})
+    
+    store['demo'] = merged_df
+    return jsonify({"message": "Processed", "rows": len(store['demo'])})
 
 # --- EXISTING ENDPOINTS ---
 @app.route('/api/stats', methods=['GET'])
 def get_stats():
-    if df_enrol is None: return jsonify({"error": "Data not loaded"}), 404
+    store = get_user_store()
+    if not store or store['enrol'] is None: return jsonify({"error": "Data not loaded"}), 404
+    
+    df_enrol = store['enrol']
+    df_demo = store['demo']
+
     total_enrolments = int(df_enrol['age_0_5'].sum() + df_enrol['age_5_17'].sum() + df_enrol['age_18_greater'].sum())
     
     total_updates = 0
@@ -87,8 +115,10 @@ def get_stats():
 
 @app.route('/api/anomalies/adult-enrolment', methods=['GET'])
 def get_adult_anomalies():
-    if df_enrol is None: return jsonify([])
+    store = get_user_store()
+    if not store or store['enrol'] is None: return jsonify([])
     # Sort descending to show biggest problems first
+    df_enrol = store['enrol']
     data = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().sort_values(ascending=False).head(10).reset_index()
     result = []
     for _, row in data.iterrows():
@@ -102,7 +132,12 @@ def get_adult_anomalies():
 
 @app.route('/api/saturation', methods=['GET'])
 def get_saturation():
-    if df_enrol is None or df_demo is None: return jsonify([])
+    store = get_user_store()
+    if not store or store['enrol'] is None or store['demo'] is None: return jsonify([])
+    
+    df_enrol = store['enrol']
+    df_demo = store['demo']
+
     grp_enrol = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().reset_index()
     demo_cols = [c for c in df_demo.columns if 'age' in c]
     grp_demo = df_demo.groupby(['state', 'district'])[demo_cols].sum().sum(axis=1).reset_index(name='updates')
@@ -128,7 +163,10 @@ def get_saturation():
 @app.route('/api/trends/seasonality', methods=['GET'])
 def get_seasonality():
     """Analyzes Month-wise trends to detect School Season spikes"""
-    if df_enrol is None: return jsonify([])
+    store = get_user_store()
+    if not store or store['enrol'] is None: return jsonify([])
+    
+    df_enrol = store['enrol']
     
     # Copy to avoid mutating global
     temp = df_enrol.copy()
@@ -156,8 +194,11 @@ def get_seasonality():
 @app.route('/api/predictions/migration', methods=['GET'])
 def get_migration_prediction():
     """Predicts migration hotspots based on Adult Enrolment in Urban areas"""
-    if df_enrol is None: return jsonify([])
+    store = get_user_store()
+    if not store or store['enrol'] is None: return jsonify([])
     
+    df_enrol = store['enrol']
+
     district_adults = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().reset_index()
     
     if len(district_adults) < 2: return jsonify([]) # Not enough data for stats
@@ -185,9 +226,10 @@ def get_migration_prediction():
 
 @app.route('/api/reset', methods=['POST'])
 def reset_data():
-    global df_enrol, df_demo
-    df_enrol = None
-    df_demo = None
+    store = get_user_store()
+    if store:
+        store['enrol'] = None
+        store['demo'] = None
     return jsonify({"message": "Data cleared successfully"})
 
 if __name__ == '__main__':

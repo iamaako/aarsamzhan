@@ -10,7 +10,7 @@ import { PredictionCard } from '@/components/PredictionCard';
 import { FileUpload } from '@/components/FileUpload';
 import { Users, RefreshCw, AlertTriangle, Activity, Database, Calendar, TrendingUp } from 'lucide-react';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, getAuthHeaders } from '@/lib/api';
 
 // const API_URL = 'http://127.0.0.1:5000/api'; // Removed hardcode
 
@@ -25,7 +25,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    axios.get(`${API_URL}/status`)
+    // Pass headers to check status for specific session
+    axios.get(`${API_URL}/status`, { headers: getAuthHeaders() })
       .then(res => {
         if (res.data.enrolment_loaded) {
           fetchDashboardData();
@@ -37,12 +38,13 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
+      const headers = { headers: getAuthHeaders() };
       const [statsRes, anomaliesRes, saturationRes, trensRes, predRes] = await Promise.all([
-        axios.get(`${API_URL}/stats`),
-        axios.get(`${API_URL}/anomalies/adult-enrolment`),
-        axios.get(`${API_URL}/saturation`),
-        axios.get(`${API_URL}/trends/seasonality`),
-        axios.get(`${API_URL}/predictions/migration`)
+        axios.get(`${API_URL}/stats`, headers),
+        axios.get(`${API_URL}/anomalies/adult-enrolment`, headers),
+        axios.get(`${API_URL}/saturation`, headers),
+        axios.get(`${API_URL}/trends/seasonality`, headers),
+        axios.get(`${API_URL}/predictions/migration`, headers)
       ]);
 
       setStats(statsRes.data);
@@ -100,7 +102,7 @@ export default function Dashboard() {
         <button
           onClick={async () => {
             try {
-              await axios.post(`${API_URL}/reset`);
+              await axios.post(`${API_URL}/reset`, {}, { headers: getAuthHeaders() });
               window.location.reload();
             } catch (e) {
               console.error("Reset failed", e);

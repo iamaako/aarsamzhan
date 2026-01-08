@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { UploadCloud, CheckCircle, FileText, Loader2, Files, User, GraduationCap } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
-import { API_URL } from '@/lib/api';
+import { API_URL, getAuthHeaders } from '@/lib/api';
 
 interface FileUploadProps {
     onComplete: () => void;
@@ -46,14 +46,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onComplete }) => {
             Array.from(enrolFiles).forEach((file) => {
                 enrolFormData.append('files', file);
             });
-            await axios.post(`${API_URL}/upload/enrolment`, enrolFormData);
+            await axios.post(`${API_URL}/upload/enrolment`, enrolFormData, { headers: getAuthHeaders() });
 
             if (demoFiles && demoFiles.length > 0) {
                 const demoFormData = new FormData();
                 Array.from(demoFiles).forEach((file) => {
                     demoFormData.append('files', file);
                 });
-                await axios.post(`${API_URL}/upload/demographic`, demoFormData);
+                await axios.post(`${API_URL}/upload/demographic`, demoFormData, { headers: getAuthHeaders() });
             }
 
             onComplete();
