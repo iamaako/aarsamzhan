@@ -26,7 +26,13 @@ try:
     # ANALYSIS 1: ENROLMENT PATTERNS (New Aadhaar)
     # ==========================================
     print("### 1. ENROLMENT PATTERNS (New Aadhaar Generation)")
-
+    print(f"\nTotal New Enrolments in dataset: {total_new:,}")
+    if total_new > 0:
+        print(f" - Children (0-5): {total_0_5:,} ({total_0_5/total_new:.1%}) -> Expected (Births)")
+        print(f" - School Age (5-17): {total_5_17:,} ({total_5_17/total_new:.1%})")
+        print(f" - Adults (18+): {total_18_plus:,} ({total_18_plus/total_new:.1%}) -> INTERESTING CATEGORY")
+    else:
+        print(" - No enrolment data available to calculate percentages.")
     # A. Age Group Distribution
     total_0_5 = df_enrol['age_0_5'].sum()
     total_5_17 = df_enrol['age_5_17'].sum()
