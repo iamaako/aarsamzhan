@@ -25,11 +25,12 @@ export const StatsCard: React.FC<StatsCardProps> = ({ title, value, icon: Icon, 
                 <div className={`p-3 rounded-xl bg-${color}-500/20 text-${color}-400`}>
                     <Icon size={24} />
                 </div>
-            </div>
-            {description && (
-                <div className="mt-4 flex items-center text-sm text-gray-500">
                     {trend === 'up' && <span className="text-green-400 mr-2">↑</span>}
                     {trend === 'down' && <span className="text-red-400 mr-2">↓</span>}
+            {description && (
+                <div className="mt-4 flex items-center text-sm text-gray-500">
+                    {trend === 'up' && <span className="text-green-400 mr-2">â</span>}
+                    {trend === 'down' && <span className="text-red-400 mr-2">â</span>}
                     {description}
                 </div>
             )}
