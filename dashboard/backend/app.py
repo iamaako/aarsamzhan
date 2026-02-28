@@ -98,7 +98,8 @@ def get_stats():
 
     total_enrolments = int(df_enrol['age_0_5'].sum() + df_enrol['age_5_17'].sum() + df_enrol['age_18_greater'].sum())
     
-    total_updates = 0
+    if not store: return jsonify({"error": "No Session ID"}), 400
+    return jsonify({"enrolment_count": len(store['enrol']) if store['enrol'] is not None else 0})
     if df_demo is not None:
         cols = [c for c in df_demo.columns if 'age' in c]
         for c in cols: total_updates += df_demo[c].sum()
