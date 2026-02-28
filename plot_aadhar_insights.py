@@ -61,7 +61,13 @@ print("Saved: aadhaar_time_spikes.png")
 
 # ==========================================
 # PLOT 3: Updates vs New Enrolment (Saturation)
-# ==========================================
+grp_demo = df_demo.groupby(['state', 'district'])['demo_age_18_greater'].sum().reset_index()
+merged = pd.merge(grp_enrol, grp_demo, on=['state', 'district'])
+plt.figure(figsize=(10, 6))
+sns.scatterplot(data=merged, x='age_18_greater', y='demo_age_18_greater')
+plt.title('New Enrolments vs Updates')
+plt.savefig('saturation_map.png')
+print('Saved: saturation_map.png')
 print("Generating Plot 3: Saturation Map...")
 grp_enrol = df_enrol.groupby(['state', 'district'])['age_18_greater'].sum().reset_index()
 grp_demo = df_demo.groupby(['state', 'district'])['demo_age_17_'].sum().reset_index()
