@@ -1,0 +1,137 @@
+{
+  "teamName": "iamaako",
+  "leaderName": "iamaako",
+  "branchName": "iamaako_ai-fix",
+  "failuresDetected": 16,
+  "fixesApplied": 16,
+  "fixes": [
+    {
+      "file": "analyze_aadhar_patterns.py",
+      "bugType": "LINTING",
+      "line": 2,
+      "commitMessage": "[AI-AGENT] Remove unused import 'pandas'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'pandas'."
+    },
+    {
+      "file": "analyze_aadhar_patterns.py",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'numpy'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'numpy'."
+    },
+    {
+      "file": "dashboard/backend/app.py",
+      "bugType": "LINTING",
+      "line": 4,
+      "commitMessage": "[AI-AGENT] Remove unused import 'pandas'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'pandas'."
+    },
+    {
+      "file": "dashboard/backend/app.py",
+      "bugType": "LINTING",
+      "line": 5,
+      "commitMessage": "[AI-AGENT] Remove unused import 'numpy'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'numpy'."
+    },
+    {
+      "file": "dashboard/backend/app.py",
+      "bugType": "LINTING",
+      "line": 6,
+      "commitMessage": "[AI-AGENT] Remove unused import 'os'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'os'."
+    },
+    {
+      "file": "dashboard/backend/app.py",
+      "bugType": "LINTING",
+      "line": 7,
+      "commitMessage": "[AI-AGENT] Remove unused import 'io'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'io'."
+    },
+    {
+      "file": "dashboard/frontend/app/layout.tsx",
+      "bugType": "LINTING",
+      "line": 1,
+      "commitMessage": "[AI-AGENT] Remove unused import 'type'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'type'."
+    },
+    {
+      "file": "dashboard/frontend/app/page.tsx",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'React'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'React'."
+    },
+    {
+      "file": "dashboard/frontend/components/AnomalyChart.tsx",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'React'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'React'."
+    },
+    {
+      "file": "dashboard/frontend/components/PredictionCard.tsx",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'React'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'React'."
+    },
+    {
+      "file": "dashboard/frontend/components/SaturationChart.tsx",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'React'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'React'."
+    },
+    {
+      "file": "dashboard/frontend/components/TrendChart.tsx",
+      "bugType": "LINTING",
+      "line": 3,
+      "commitMessage": "[AI-AGENT] Remove unused import 'React'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'React'."
+    },
+    {
+      "file": "dashboard/frontend/next.config.ts",
+      "bugType": "LINTING",
+      "line": 2,
+      "commitMessage": "[AI-AGENT] Remove unused import 'type'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'type'."
+    },
+    {
+      "file": "plot_aadhar_insights.py",
+      "bugType": "LINTING",
+      "line": 2,
+      "commitMessage": "[AI-AGENT] Remove unused import 'pandas'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'pandas'."
+    },
+    {
+      "file": "plot_aadhar_insights.py",
+      "bugType": "LINTING",
+      "line": 4,
+      "commitMessage": "[AI-AGENT] Remove unused import 'seaborn'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'seaborn'."
+    },
+    {
+      "file": "plot_aadhar_insights.py",
+      "bugType": "LINTING",
+      "line": 5,
+      "commitMessage": "[AI-AGENT] Remove unused import 'numpy'",
+      "status": "fixed",
+      "explanation": "Detected unused import for 'numpy'."
+    }
+  ]
+}
